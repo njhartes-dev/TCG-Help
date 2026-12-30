@@ -8,8 +8,8 @@ android {
         applicationId 'de.gizmo.tcg.loop7'
         minSdk 30
         targetSdk 34
-        versionCode 14
-        versionName '8.1'
+        versionCode 15
+        versionName '8.2'
     }
     buildTypes { debug { applicationIdSuffix '.test' } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }

@@ -9,7 +9,7 @@ final class Handoff {
  boolean ready(List<Line> lines,boolean visualHome){
   if(!active)return true;
   frames++;
-  boolean home=(SafetyGate.homeEvidence(lines)||visualHome)&&blockReason(lines)==null&&SafetyGate.priceLine(lines)==null
+  boolean home=!WonderRoute.missions(lines)&&(SafetyGate.homeEvidence(lines)||visualHome)&&blockReason(lines)==null&&SafetyGate.priceLine(lines)==null
       &&exact(lines,"schliessen","close","bestatigen","confirm","ok")==null;
   homeFrames=home?homeFrames+1:0;
   if(homeFrames>=2)active=false;

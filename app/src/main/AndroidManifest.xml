@@ -1,12 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="34"/>
     <queries><package android:name="jp.pokemon.pokemontcgp"/></queries>
-    <application android:label="TCG Help 8.1" android:icon="@mipmap/help_icon" android:roundIcon="@mipmap/help_icon" android:theme="@style/AppTheme" android:allowBackup="false" android:supportsRtl="true" android:extractNativeLibs="true">
+    <application android:label="TCG Help 8.2" android:icon="@mipmap/help_icon" android:roundIcon="@mipmap/help_icon" android:theme="@style/AppTheme" android:allowBackup="false" android:supportsRtl="true" android:extractNativeLibs="true">
         <activity android:name="de.gizmo.tcg.TeachActivity" android:exported="false" android:screenOrientation="portrait"/>
         <activity android:name="de.gizmo.tcg.MainActivity" android:exported="true" android:screenOrientation="portrait">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
-        <service android:name="de.gizmo.tcg.PilotService" android:label="TCG Help 8.1" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true">
+        <service android:name="de.gizmo.tcg.PilotService" android:label="TCG Help 8.2" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true">
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/pilot_service"/>
         </service>

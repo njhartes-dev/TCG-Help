@@ -42,7 +42,7 @@ final class Navigation {
   for(int j=0;j<p.length;j++){int c=p[j];p[j]=((c>>16&255)*3+(c>>8&255)*6+(c&255))/10;}
   String text=Policy.joined(lines);
   if(misses>=2&&!seen.contains("return")){
-   boolean rewards=Policy.has(text,"missionen","missions","gifts","geschenke","geschenkbox","gift box")||
+   boolean rewards=WonderRoute.missions(lines)||Policy.has(text,"missionen","missions","gifts","geschenke","geschenkbox","gift box")||
        Policy.contains(text,"no claimable items","keine abholbaren geschenke","tagliche missionen","daily missions");
    boolean packDialog=Policy.contains(text,"boosterpack","booster pack","select other booster packs","andere boosterpacks")&&mode!=Policy.PACK;
    if(rewards||packDialog){
@@ -60,15 +60,16 @@ final class Navigation {
    float[] line=ScreenGeometry.cutLine(colors,w,h);
    if(line!=null)return new Policy.Action("tear","Booster aufreißen",line[0],line[1],line[2],line[3],false,false);
   }
-  if(mode==Policy.WONDER&&seen.contains("pick-card"))return null;
-  if(mode==Policy.WONDER&&(seen.contains("wonder-active")||Policy.contains(Policy.joined(lines),"wahle eine karte","wahle 1 karte","pick a card","choose a card"))){
+  if(mode==Policy.WONDER&&(WonderRoute.missions(lines)||seen.contains("pick-card")))return null;
+  if(mode==Policy.WONDER&&WonderRoute.canPick(lines,seen)){
    IconSearch.Hit hit=IconSearch.grid(p,h);
-   if(hit!=null)return new Policy.Action("pick-card","Wunderwahl · fünf Karten",hit.x,hit.y,false,false);
+   if(hit!=null)return new Policy.Action("pick-card","Verdeckte Karte wählen",hit.x,hit.y,false,false);
+   if(WonderRoute.prompt(lines)){
+    IconSearch.Hit card=IconSearch.find(p,h,"card-back");
+    if(card!=null&&card.y>.17f&&card.y<.85f)return new Policy.Action("pick-card","Karte wählen",card.x,card.y,false,false);
+   }
   }
-  if(mode==Policy.WONDER&&seen.contains("wonder-active")&&Policy.contains(Policy.joined(lines),"wahle eine karte","wahle 1 karte","pick a card","choose a card")){
-   IconSearch.Hit card=IconSearch.find(p,h,"card-back");
-   if(card!=null&&card.y>.17f&&card.y<.85f)return new Policy.Action("pick-card","Karte wählen",card.x,card.y,false,false);
-  }
+  if(mode==Policy.WONDER&&seen.contains("wonder-active"))return null;
   String[][] ids=mode==Policy.MISSIONS?new String[][]{{"missions","missions-b"}}:mode==Policy.GIFTS?new String[][]{{"gifts","gifts-b"}}:mode==Policy.SHOP_FREE?new String[][]{}:
    mode==Policy.PACK?new String[][]{{"pack-menu"}}:mode==Policy.WONDER?new String[][]{{"wonder-menu","wonder-b"}}:
    seen.contains("battle-menu")?new String[][]{{"solo","solo-b"}}:new String[][]{{"battle-menu","battle-b"},{"solo","solo-b"}};

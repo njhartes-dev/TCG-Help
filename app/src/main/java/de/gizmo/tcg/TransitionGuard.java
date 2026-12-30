@@ -5,12 +5,14 @@ final class TransitionGuard{
  enum Result{WAIT,CONFIRMED,RETRY_NAVIGATION,UNCONFIRMED}
  static boolean destination(String id,List<Policy.Line> lines){
   String t=Policy.joined(lines),n=id;
+  if(WonderRoute.offer(id))return WonderRoute.dialog(lines)||WonderRoute.prompt(lines);
   switch(n){
    case "tear":return Policy.contains(t,"neue karten","karten erhalten","new cards","cards obtained","tap to proceed","zum fortfahren tippen");
-   case "pack-result":case "wonder-result":case "reward-close":return SafetyGate.homeEvidence(lines)||Policy.contains(t,"tages missionen","daily missions","alle belohnungen erhalten")||Handoff.emptyGifts(lines);
+   case "pack-result":case "reward-close":return SafetyGate.homeEvidence(lines)||Policy.contains(t,"tages missionen","daily missions","alle belohnungen erhalten")||Handoff.emptyGifts(lines);
    case "battle-next":return Policy.contains(t,"belohnung erhalten","rewards received","battle tasks","kampfaufgaben","spieler ep","player exp");
    case "result":return Policy.soloLobby(lines,true)||SafetyGate.homeEvidence(lines);
    case "pack-menu":return !SafetyGate.homeEvidence(lines)&&(Policy.packAvailable(lines)||Policy.contains(t,"select other booster packs","andere boosterpacks","offering rates","bereitstellungsraten","boosterpack offnen","choose a booster pack","wahle einen booster","pack opening")||Policy.exact(lines,"open","offnen","1 boosterpack offnen")!=null);
+   case "wonder-result":return SafetyGate.homeEvidence(lines)||WonderList.present(lines)||Policy.wonderEmpty(lines);
    case "wonder-menu":return WonderList.present(lines)||!SafetyGate.homeEvidence(lines)&&Policy.wonderContext(lines)&&(Policy.availableWonder(lines)>=0||Policy.wonderEmpty(lines)||Policy.contains(t,"wahle eine karte","pick a card","wunderwahl","wonder pick")&&Policy.exact(lines,"ok","bestatigen","auswahlen","select")!=null);
    case "missions":return !SafetyGate.homeEvidence(lines)&&(Policy.contains(t,"tages missionen","tagliche missionen","daily missions","abgeschlossene missionen","missionen abgeschlossen","missions completed")||Policy.exact(lines,"missionen","missions")!=null&&Policy.exact(lines,"alle abschliessen","complete all")!=null);
    case "gifts":return !SafetyGate.homeEvidence(lines)&&Policy.contains(t,"geschenke","gifts","gift box","geschenkbox")&&(Policy.exact(lines,"annehmen","abholen","claim all","alle abholen","receive","claim")!=null||Policy.contains(t,"no claimable items","keine geschenke","keine abholbaren geschenke"));

@@ -93,7 +93,7 @@ public class PilotService extends AccessibilityService {
         menu=smallButton("☰",true);menu.setTextSize(19);menu.setContentDescription("TCG Help öffnen oder verschieben");
         head.addView(menu,dp(46),dp(46));
         menu.setOnClickListener(v->{if(!running){expanded=!expanded;refreshControls();}});
-        title=Ui.text(this,"TCG Help  /  8.1",14,Ui.TEAL,true);
+        title=Ui.text(this,"TCG Help  /  8.2",14,Ui.TEAL,true);
         title.setPadding(dp(9),0,dp(4),0);title.setMaxLines(3);
         head.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         start=smallButton("Stopp",false);start.setTextColor(0xffffb1a7);start.setOnClickListener(v->stop("Gestoppt"));head.addView(start);
@@ -374,6 +374,8 @@ public class PilotService extends AccessibilityService {
                 final Set<String> already=new HashSet<>(visited);
                 // Only a recognition hypothesis, never commit this to visited before confirmation.
                 if(battleStarted)already.add("battle-start");
+                if(currentPhase==Policy.WONDER&&pending!=null&&pending.action.id.equals("wonder-confirm"))already.add("wonder-confirm");
+                if(currentPhase==Policy.WONDER&&pending!=null&&WonderRoute.offer(pending.action.id))already.add("wonder-active");
                 if(pending!=null&&pending.action.id.equals("tear"))already.add("tear");
                 if(pending!=null&&LoopControl.isNavigation(pending.action.id))already.add(pending.action.id);
                 if(pending!=null&&(pending.action.id.equals("pack-open")||pending.action.id.equals("pack-free")))already.add("pack-open");
@@ -457,8 +459,10 @@ public class PilotService extends AccessibilityService {
         if(guard!=null){busy=false;pending=null;history(guard+SafetyGate.describe(lines));stop(guard);return;}
         if(pending!=null){
             Pending p=pending;
-            Policy.Action candidate=Policy.choose(lines,phase,solo,battleStarted,visited,loopMode);
-            if(candidate==null)candidate=icon;
+            Set<String> projected=phase==Policy.WONDER?WonderRoute.preview(visited,p.action.id):visited;
+            Policy.Action candidate=Policy.choose(lines,phase,solo,battleStarted,projected,loopMode);
+            if(candidate==null&&phase!=Policy.WONDER)candidate=icon;
+            if(phase==Policy.WONDER&&p.action.id.equals("wonder-confirm")&&icon!=null&&icon.id.equals("pick-card"))candidate=icon;
             boolean readable=lines.stream().filter(l->l.confidence>=62&&l.n.length()>=3).count()>=3;
             boolean changedAction=candidate!=null&&(!candidate.id.equals(p.action.id)||Math.abs(candidate.x-p.action.x)>.05f||Math.abs(candidate.y-p.action.y)>.04f);
             if(candidate==null&&readable&&LoopControl.isNavigation(p.action.id))changedAction=true;
@@ -481,7 +485,7 @@ public class PilotService extends AccessibilityService {
             busy=false; schedule(450);commitAction(p.action,p.before,p.learned);return;
         }
         boolean returning=handoff.active;
-        boolean homeHint=fast&&icon!=null&&Arrays.asList("battle-menu","pack-menu","wonder-menu","missions","gifts").contains(icon.id);
+        boolean homeHint=!WonderRoute.missions(lines)&&fast&&icon!=null&&Arrays.asList("battle-menu","pack-menu","wonder-menu","missions","gifts").contains(icon.id);
         if(returning&&handoff.ready(lines,homeHint)){
             history("Startseite bestätigt · "+Policy.modeName(phase));
             resetPhase(phase);busy=false;schedule(350);return;
@@ -497,7 +501,11 @@ public class PilotService extends AccessibilityService {
         if((phase==Policy.MISSIONS||phase==Policy.GIFTS)&&SafetyGate.homeEvidence(lines)&&(visited.contains("return")||visited.contains("reward-closed")&&visited.contains("claimed"))){busy=false;finishPhase("Belohnungsmenü beendet",true);return;}
         if(phase==Policy.BATTLE&&Policy.exact(lines,"auto an","auto on","autokampf an","auto battle on","automatisch an")!=null)visited.add("auto");
         if(phase==Policy.PACK&&(Policy.packAvailable(lines)||Policy.packMaxOnDetail(lines,visited)))visited.add("pack-free-context");
+        if(phase==Policy.WONDER&&WonderRoute.missions(lines)){
+            history("Tagesmissionen offen · zurück zur Startseite");handoff.begin();resetPhase(phase);busy=false;schedule(250);return;
+        }
         if(phase==Policy.GIFTS&&Handoff.emptyGifts(lines)&&Handoff.exit(lines)==null){busy=false;finishPhase("Geschenkbox leer",true);return;}
+        if(phase==Policy.WONDER&&visited.contains("wonder-menu")&&!visited.contains("wonder-active")&&!visited.contains("pick-card")&&SafetyGate.homeEvidence(lines)){visited.remove("wonder-menu");}
         if(phase==Policy.WONDER&&!visited.contains("pick-card")&&!visited.contains("wonder-active")&&Policy.wonderEmpty(lines)){busy=false;finishPhase("Keine Wunder-Ausdauer",true);return;}
         String blocked=Policy.blockReason(lines);
         if(blocked!=null){busy=false;stop(blocked);return;}
@@ -511,7 +519,7 @@ public class PilotService extends AccessibilityService {
         }
         Policy.Action action=returning?Handoff.exit(lines):Policy.choose(lines,phase,solo,battleStarted,visited,loopMode);
         if(returning){
-            if(action==null&&icon!=null&&icon.id.equals("home")&&!Policy.multiplayer(lines))action=icon;
+            if(action==null&&icon!=null&&(icon.id.equals("home")||icon.id.equals("return")&&WonderRoute.missions(lines))&&!Policy.multiplayer(lines))action=icon;
             icon=null;visual=null;fast=false;
             if(action==null){busy=false;misses++;say("Suche Startseite · "+handoff.frames+"/6");schedule(1200);return;}
         }
@@ -525,6 +533,7 @@ public class PilotService extends AccessibilityService {
                 action=visual.action();chosen=visual;
             }
         }
+        if(phase==Policy.WONDER&&action!=null&&action.id.equals("pick-card")&&!WonderRoute.canPick(lines,visited))action=null;
         String veto=SafetyGate.actionBlock(action,lines);if(veto!=null){busy=false;history(veto+SafetyGate.describe(lines));stop(veto);return;}
         if(action!=null)prefs.edit().putString("diagnostic",Policy.modeName(phase)+" · erkannt: "+action.label+" ("+Math.round(action.x*100)+"%, "+Math.round(action.y*100)+"%)").apply();
         if(action!=null&&action.start&&startedBattles>=limit){busy=false;finishPhase("Solo-Limit erreicht",true);return;}
@@ -543,7 +552,11 @@ public class PilotService extends AccessibilityService {
                 finishPhase(recognized?"Keine weitere sichere "+Policy.modeName(phase)+"-Aktion":"Bild und Text unklar");
                 return;
             }
-            if(battleStarted) say("Solo · warte auf Auto/Ergebnis");
+            if(phase==Policy.WONDER){
+                String stage=visited.contains("pick-card")?"Ergebnis":visited.contains("wonder-confirm")?"Kartenrückseiten":visited.contains("wonder-active")?"Bestätigung":visited.contains("wonder-menu")?"Angebot mit Kosten":"Wunderwahl-Menü";
+                if(misses==1||misses==4)history("Warte auf "+stage+" · OCR "+(recognized?"aktiv":"ohne Text"));
+                say("Suche "+stage+" · "+misses);
+            }else if(battleStarted) say("Solo · warte auf Auto/Ergebnis");
             else say(Policy.modeName(phase)+" · "+(recognized?"suche":"kein sicherer Treffer")+" ("+misses+")");
             schedule(LoopControl.searchDelay(speed,battleStarted));return;
         }

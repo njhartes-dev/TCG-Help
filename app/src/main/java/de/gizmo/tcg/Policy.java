@@ -168,6 +168,7 @@ public final class Policy {
         String t=joined(lines);
         // A combined game-mode menu may display multiplayer entries alongside Solo.
         if(multiplayer(lines))return phase==BATTLE&&!visited.contains("solo")?find(lines,"solo",true,false,"solo","einzelspieler","solo kampfe","solo battle","solo battles","cpu kampf","cpu battle"):null;
+        if(phase==WONDER&&WonderRoute.missions(lines))return Handoff.exit(lines);
         if(phase==WONDER&&wonderEmpty(lines)&&!visited.contains("pick-card")&&!visited.contains("wonder-active"))return null;
         if(phase==GIFTS&&Handoff.emptyGifts(lines))return Handoff.exit(lines);
         Action a=Flow.follow(lines,phase,solo,battleStarted,visited);
@@ -213,7 +214,7 @@ public final class Policy {
             return null;
         }
         if(phase==WONDER){
-            if(contains(t,"wahle eine karte","wahle 1 karte","pick a card","choose a card","select one card")&&(visited.contains("wonder-active")||wonderContext(lines)))
+            if(WonderRoute.canPick(lines,visited)&&WonderRoute.prompt(lines))
                 return find(lines,"pick-card",false,false,"karte 1","card 1");
             if(wonderEmpty(lines))return null;
             if(visited.contains("wonder-active"))return null;
@@ -232,7 +233,10 @@ public final class Policy {
                     a=find(lines,"wonder-result",false,false,"weiter","next","schliessen","close","ok");if(a!=null)return a;
                 }
             }
-            if(!visited.contains("wonder-menu")&&!visited.contains("wonder-active"))return find(lines,"wonder-menu",false,false,"wunderwahl","wunder wahl","wonder pick");
+            if(!visited.contains("wonder-menu")&&!visited.contains("wonder-active")){
+                Action menu=find(lines,"wonder-menu",false,false,"wunderwahl","wunder wahl","wonder pick");
+                if(menu!=null&&menu.y>.22f)return menu;
+            }
             return null;
         }
         if(phase==REWARD||phase==MISSIONS||phase==GIFTS){
