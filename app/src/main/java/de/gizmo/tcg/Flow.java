@@ -14,17 +14,18 @@ final class Flow {
   String t=joined(lines);
   if(Policy.blockReason(lines)!=null)return null;
   if(phase==WONDER){
+   if(seen.contains("wonder-active")&&contains(t,"sanduhr","hourglass","pokegold","poke gold","nachfullen","refill"))return null;
    if(seen.contains("pick-card")){
     Action a=proceed(lines,"wonder-reveal",false);if(a!=null)return a;
     if(contains(t,"karte erhalten","ergebnis der wunderwahl","wunderwahl ergebnis","wunderwahl abgeschlossen","wonder pick results","card obtained","wonder pick complete","danke senden","send thanks","in deiner sammlung"))
       return find(lines,"wonder-result",false,false,"weiter","next","schliessen","close","ok","fertig","done","zuruck","back");
     Action next=find(lines,"wonder-result",false,false,"weiter","next","fertig","done","ok");if(next!=null&&next.y>.65f)return next;
    }
-   if(!wonderEmpty(lines)&&seen.contains("wonder-active")&&contains(t,"wunder kosten bestatigt")){
+   if(!wonderEmpty(lines)&&seen.contains("wonder-active")&&!seen.contains("wonder-confirm")&&contains(t,"wunder kosten bestatigt")){
     Action a=find(lines,"wonder-confirm",false,false,"ok","bestatigen","confirm");if(a!=null&&a.y>.6f)return a;
    }
-   if(!wonderEmpty(lines)&&seen.contains("wonder-active")&&contains(t,"wunder ausdauer verwenden","use wonder stamina","vorhandene wunder ausdauer","current wonder stamina")){
-    Action a=find(lines,"wonder-confirm",false,false,"auswahlen","select","bestatigen","confirm","wunderwahl","wonder pick");
+   if(!wonderEmpty(lines)&&seen.contains("wonder-active")&&!seen.contains("wonder-confirm")&&contains(t,"wunder ausdauer verwenden","use wonder stamina","vorhandene wunder ausdauer","current wonder stamina")){
+    Action a=find(lines,"wonder-confirm",false,false,"auswahlen","select","bestatigen","confirm","ok","wunderwahl","wonder pick");
     if(a!=null&&a.y>.5f)return a;
    }
   }

@@ -5,7 +5,7 @@ public class MainActivity extends Activity {
  @Override public void onCreate(Bundle b){
   super.onCreate(b);ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(Ui.BG);
   LinearLayout l=Ui.col(this);l.setPadding(Ui.dp(this,24),Ui.dp(this,24),Ui.dp(this,24),Ui.dp(this,32));scroll.addView(l);
-  Ui.put(l,Ui.text(this,"TCG Help 8.0",32,Ui.WHITE,true),6);
+  Ui.put(l,Ui.text(this,"TCG Help 8.1",32,Ui.WHITE,true),6);
   Ui.put(l,Ui.text(this,"Alle Aufgaben sind beim Start AUS. Wähle im Spiel die gewünschten Schalter und drücke Start.",16,Ui.MUTED,false),18);
   status=Ui.text(this,"Bedienungshilfe aus",16,Ui.TEAL,true);Ui.put(l,status,10);
   Button enable=Ui.button(this,"Bedienungshilfe aktivieren",true);enable.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));Ui.put(l,enable,8);

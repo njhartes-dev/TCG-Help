@@ -93,7 +93,7 @@ public class PilotService extends AccessibilityService {
         menu=smallButton("☰",true);menu.setTextSize(19);menu.setContentDescription("TCG Help öffnen oder verschieben");
         head.addView(menu,dp(46),dp(46));
         menu.setOnClickListener(v->{if(!running){expanded=!expanded;refreshControls();}});
-        title=Ui.text(this,"TCG Help  /  8.0",14,Ui.TEAL,true);
+        title=Ui.text(this,"TCG Help  /  8.1",14,Ui.TEAL,true);
         title.setPadding(dp(9),0,dp(4),0);title.setMaxLines(3);
         head.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         start=smallButton("Stopp",false);start.setTextColor(0xffffb1a7);start.setOnClickListener(v->stop("Gestoppt"));head.addView(start);
@@ -465,6 +465,8 @@ public class PilotService extends AccessibilityService {
             float similarity=VisualRule.score(sig,p.before),patchSimilarity=VisualRule.score(VisualRule.patch(b,p.action.x,p.action.y),p.beforePatch);
             boolean stable=p.last!=null&&VisualRule.score(sig,p.last)>.91; p.last=sig;
             TransitionGuard.Result result=TransitionGuard.decide(p.action,lines,similarity,patchSimilarity,stable,changedAction,SystemClock.elapsedRealtime()-p.since);
+            if(p.action.id.equals("wonder-menu")&&WonderList.present(lines)&&(stable||similarity<.958f))
+                result=TransitionGuard.Result.CONFIRMED;
             if(similarity<.958f&&candidate!=null&&(
                  (p.action.id.equals("pack-open")||p.action.id.equals("pack-free"))&&candidate.id.equals("tear")||
                  p.action.id.equals("wonder-confirm")&&candidate.id.equals("pick-card")))result=TransitionGuard.Result.CONFIRMED;
@@ -623,6 +625,7 @@ public class PilotService extends AccessibilityService {
                     if(a.solo)solo=true;if(a.start){battleStarted=true;startedBattles++;visited.add("battle-start");battleScreens.add(sig);}
                     if(a.id.equals("result")){visited.add("battle-result");visited.add("battle-end");}
                     if(a.id.equals("shop-free"))loop.progress();
+                    if(a.id.equals("wonder-confirm"))visited.add("wonder-confirm");
                     if(a.id.startsWith("wonder-cost-")||a.id.equals("wonder-confirm")||a.id.equals("wonder-free"))visited.add("wonder-active");
                     if(a.id.equals("pick-card")||a.id.equals("wonder-result"))visited.remove("wonder-active");
                     if(a.id.equals("pack-open")||a.id.equals("pack-free")){visited.add("pack-open");visited.remove("tear");visited.remove("pack-free-context");}

@@ -216,6 +216,7 @@ public final class Policy {
             if(contains(t,"wahle eine karte","wahle 1 karte","pick a card","choose a card","select one card")&&(visited.contains("wonder-active")||wonderContext(lines)))
                 return find(lines,"pick-card",false,false,"karte 1","card 1");
             if(wonderEmpty(lines))return null;
+            if(visited.contains("wonder-active"))return null;
             if(wonderContext(lines)){
                 int available=availableWonder(lines);
                 for(int cost=3;cost>=1;cost--){

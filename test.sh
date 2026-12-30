@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 classes=$(mktemp -d)
 trap 'rm -rf "$classes"' EXIT
-cases=(HandoffTest NpcTest PolicyTest RoutineTest LearningTest LoopTest SimpleUiTest FlowTest Regression6 CycleTest ScreenGeometryTest)
+cases=(WonderListTest HandoffTest NpcTest PolicyTest RoutineTest LearningTest LoopTest SimpleUiTest FlowTest Regression6 CycleTest ScreenGeometryTest)
 src=app/src/main/java/de/gizmo/tcg
 files=(tests/Generate.java)
 for name in "${cases[@]}"; do files+=("tests/$name.java"); done

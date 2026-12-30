@@ -34,6 +34,7 @@ final class ScreenGeometry {
   if(!choosing&&!active&&!Policy.wonderContext(lines))return Collections.emptyList();
   List<Blob> bs=orangeBlobs(p,w,h);int available=stamina(bs,w,h);int numeric=Policy.availableWonder(lines);
   if(numeric>=0)available=numeric;ArrayList<Policy.Line> out=new ArrayList<>();
+  WonderList.inspect(p,w,h,bs,lines,out,choosing,active);
   if(available<0)return out;if(numeric<0)out.add(new Policy.Line("Wunder-Ausdauer aktuell "+available,.80f,.08f,82));
   for(Policy.Line l:lines){if(l.confidence<65||!l.n.matches("[123]")||l.y<.20||l.y>.94)continue;
    int cost=Integer.parseInt(l.n);if(cost>available)continue;

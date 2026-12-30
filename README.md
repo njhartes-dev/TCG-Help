@@ -1,4 +1,4 @@
-# TCG Help 8.0
+# TCG Help 8.1
 
 Android-Bedienungshilfe für Pokémon TCG Pocket ab Android 11. Die App wertet Bildschirmbilder lokal aus. Sie kann Booster, Wunderwahl, Missionen, Geschenke und Solo-Kämpfe ansteuern. Die Texterkennung kann sich irren. Nur unter Aufsicht einsetzen. Automatisierung kann zur Kontosperre führen, die Wunderwahl kann Ausdauer verbrauchen.
 
@@ -26,3 +26,7 @@ Die Java-Tests prüfen die Entscheidungslogik, Menüwechsel und Loop-Auswahl. Ei
 ## Lizenz
 
 Für die Zusammenstellung gilt die GPL v3. Die MIT-Hinweise für ursprüngliche Komponenten stehen in LICENSE-MIT. Weitere Quellen und Lizenztexte stehen in third-party.
+
+## Wunderwahl in 8.1
+
+Die Erkennung prüft das orange Ausdauersymbol, die mittige Kostenanzeige und die Ziffer 1. Sie kann damit ein Angebot für eine Einheit auch dann erkennen, wenn nur ein Ausdauersymbol sichtbar ist. Nach der Auswahl wird das Angebot nicht nochmals angetippt. Der Test verwendet künstliche Bilddaten. Ein lokales PNG des gleichen Layouts kann zusätzlich als Argument an WonderListTest übergeben werden. Die Android-Gesten und der vollständige Ablauf im Spiel sind nicht verifiziert.
