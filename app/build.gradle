@@ -1,0 +1,20 @@
+plugins {
+    id 'com.android.application'
+}
+android {
+    namespace 'de.gizmo.tcg'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'de.gizmo.tcg.loop7'
+        minSdk 30
+        targetSdk 34
+        versionCode 13
+        versionName '8.0'
+    }
+    buildTypes { debug { applicationIdSuffix '.test' } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    packaging { jniLibs { useLegacyPackaging = true } }
+}
+dependencies {
+    implementation 'com.rmtheis:tess-two:9.1.0'
+}

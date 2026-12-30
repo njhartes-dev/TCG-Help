@@ -1,0 +1,11 @@
+<resources>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#9BE7DB</item>
+        <item name="android:windowBackground">#101719</item>
+        <item name="android:statusBarColor">#101719</item>
+        <item name="android:navigationBarColor">#101719</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <string name="service_description">Erkennt sichtbare Schaltflächen ausschließlich in Pokémon TCG Pocket. Tippt auf ausdrücklich kostenlose Belohnungen, vorhandene Wunder-Ausdauer und aktivierte Solo-Aktionen. Zeichnet auf Wunsch vorgeführte Gesten ausschließlich in Pocket auf. Bildschirmbilder werden lokal ausgewertet; Erkennung kann Fehler machen. Kein Internetzugriff.</string>
+</resources>

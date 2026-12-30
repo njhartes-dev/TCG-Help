@@ -1,0 +1,9 @@
+Gizmo TCG Pilot uses the tess-two Android wrapper (com.rmtheis:tess-two:9.1.0),
+Tesseract OCR, Leptonica, libjpeg and libpng. Their source and license notices are available upstream:
+https://github.com/rmtheis/tess-two
+https://github.com/tesseract-ocr/tesseract
+https://github.com/tesseract-ocr/tessdata/tree/3.04.00
+https://github.com/DanBloomberg/leptonica
+https://ijg.org/
+https://libpng.sourceforge.io/
+Tesseract and tessdata are licensed under Apache License 2.0.
